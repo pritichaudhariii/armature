@@ -5,6 +5,8 @@ watchdog and a gRPC API. **Everything here runs on a simulated servo bus. It has
 never driven a real arm, a real servo or a Raspberry Pi.** The loop rates below
 follow from the timing model of that bus, not from a device.
 
+![Control loop rate: 44.7 Hz with one exchange per joint, 100.0 Hz with sync read and write](docs/results.svg)
+
 ## The two problems
 
 **1. Per-joint I/O is too slow for the loop.** Servos share one half-duplex wire.
