@@ -77,7 +77,7 @@ rebooted servo, whose goal is zero, towards its end stop.
 
 ## Run it
 
-Needs Go 1.25 or newer.
+Needs Go 1.26 or newer.
 
 ```
 make build
