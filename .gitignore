@@ -1,0 +1,5 @@
+/bin/
+.venv/
+*.test
+*.out
+.DS_Store
