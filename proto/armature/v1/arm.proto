@@ -1,0 +1,54 @@
+syntax = "proto3";
+package armature.v1;
+option go_package = "github.com/pritichaudhariii/armature/proto/armature/v1;armaturev1";
+
+service Arm {
+  // StreamState sends the latest state. A slow reader skips states; it never
+  // slows the control loop.
+  rpc StreamState(StreamStateRequest) returns (stream State);
+  // MoveTo starts a move and a client lease. The caller must renew the lease
+  // with Heartbeat until the move ends, or the arm halts.
+  rpc MoveTo(MoveToRequest) returns (MoveToResponse);
+  rpc Heartbeat(HeartbeatRequest) returns (HeartbeatResponse);
+  // Halt holds the present position and latches until ClearFault.
+  rpc Halt(HaltRequest) returns (HaltResponse);
+  // ClearFault re-enables torque at the present position. It fails while any
+  // joint is not answering.
+  rpc ClearFault(ClearFaultRequest) returns (ClearFaultResponse);
+}
+
+enum Mode {
+  MODE_UNSPECIFIED = 0;
+  MODE_HALTED = 1;
+  MODE_IDLE = 2;
+  MODE_MOVING = 3;
+}
+
+message Joint {
+  uint32 id = 1;
+  double position_rad = 2;
+  double goal_rad = 3;
+  bool torque_on = 4;
+  // False when the joint did not answer this cycle and position is old.
+  bool fresh = 5;
+}
+
+message State {
+  uint64 cycle = 1;
+  Mode mode = 2;
+  string halt_reason = 3;
+  repeated Joint joints = 4;
+}
+
+message StreamStateRequest {}
+message MoveToRequest {
+  repeated double position_rad = 1;
+  uint32 lease_ms = 2;
+}
+message MoveToResponse { double duration_seconds = 1; }
+message HeartbeatRequest {}
+message HeartbeatResponse {}
+message HaltRequest {}
+message HaltResponse {}
+message ClearFaultRequest {}
+message ClearFaultResponse {}
